@@ -1,52 +1,76 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
+import {
+    VersioningType,
+    ValidationPipe,
+    ClassSerializerInterceptor,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import helmet from 'helmet';
+
 import { AppModule } from './app.module';
-import { VersioningType } from '@nestjs/common';
-import { ValidationPipe } from '@nestjs/common';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
-import { ClassSerializerInterceptor } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule);
 
-  app.enableShutdownHooks();
+    // Application configuration
+    const config = app.get(ConfigService);
 
-  const config = app.get(ConfigService);
+    const port = config.getOrThrow<number>('app.port');
+    const prefix = config.getOrThrow<string>('app.apiPrefix');
+    const corsOrigins = config.getOrThrow<string[]>('app.corsOrigins');
 
-  const port = config.getOrThrow<number>('app.port');
-  const prefix = config.getOrThrow<string>('app.apiPrefix');
+    // Security
+    app.use(helmet());
 
-  app.enableVersioning({
-    type: VersioningType.URI,
-    defaultVersion: '1',
-  });
+    app.enableCors({
+        origin: corsOrigins,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: [
+            'Content-Type',
+            'Authorization',
+            'Idempotency-Key',
+        ],
+        credentials: false,
+        maxAge: 600,
+    });
 
-  app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        transformOptions: {
-          enableImplicitConversion: false,
-        },
-        stopAtFirstError: false,
-      }),
-  );
+    // Application lifecycle
+    app.enableShutdownHooks();
 
-  app.useGlobalInterceptors(new ResponseInterceptor());
+    // API prefix and versioning
+    app.setGlobalPrefix(prefix);
 
-  app.useGlobalFilters(new GlobalExceptionFilter());
+    app.enableVersioning({
+        type: VersioningType.URI,
+        defaultVersion: '1',
+    });
 
-  app.useGlobalInterceptors(
+    // Request validation
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true,
+            transformOptions: {
+                enableImplicitConversion: false,
+            },
+            stopAtFirstError: false,
+        }),
+    );
+
+    // Response transformation and serialisation
+    app.useGlobalInterceptors(
         new ResponseInterceptor(),
         new ClassSerializerInterceptor(app.get(Reflector)),
     );
 
-  app.setGlobalPrefix(prefix);
+    // Global exception handling
+    app.useGlobalFilters(new GlobalExceptionFilter());
 
-  await app.listen(port);
+    // Start HTTP server
+    await app.listen(port);
 }
 
 bootstrap();

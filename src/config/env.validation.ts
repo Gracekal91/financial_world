@@ -1,6 +1,9 @@
 import * as Joi from 'joi';
 
 export const envValidationSchema = Joi.object({
+    CORS_ORIGINS: Joi.string().trim().required(),
+    THROTTLE_TTL: Joi.number().integer().positive().default(60000),
+    THROTTLE_LIMIT: Joi.number().integer().positive().default(100),
     NODE_ENV: Joi.string()
         .valid('development', 'test', 'production')
         .default('development'),
