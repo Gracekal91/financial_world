@@ -11,6 +11,7 @@ export const envValidationSchema = Joi.object({
     LOG_LEVEL: Joi.string()
         .valid('fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent')
         .default('info'),
+    SWAGGER_ENABLED: Joi.boolean().default(false),
     ENCRYPTION_KEY: Joi.string()
         .hex()
         .length(64)

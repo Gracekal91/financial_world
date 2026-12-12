@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import loggingConfig from './config/logging.config';
+import swaggerConfig from './config/swagger.config';
 import {
   ThrottlerModule,
   ThrottlerGuard,
@@ -33,6 +34,7 @@ import { HealthModule } from './common/health/health.module';
         databaseConfig,
         securityConfig,
         loggingConfig,
+        swaggerConfig,
       ],
       validationSchema: envValidationSchema,
       validate: (config: Record<string, unknown>) => {

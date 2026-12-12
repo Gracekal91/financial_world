@@ -1,4 +1,5 @@
 import { NestFactory, Reflector } from '@nestjs/core';
+import { setupSwagger } from './config/setup-swagger';
 import {
     VersioningType,
     ValidationPipe,
@@ -76,6 +77,8 @@ async function bootstrap() {
     app.useGlobalFilters(new GlobalExceptionFilter());
 
     // Start HTTP server
+    setupSwagger(app);
+
     await app.listen(port);
 }
 
