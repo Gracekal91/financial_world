@@ -27,7 +27,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     const requestId =
       typeof requestIdHeader === 'string' ? requestIdHeader : null;
-
+    const serverErrorThreshold: number = HttpStatus.INTERNAL_SERVER_ERROR;
     const statusCode =
       exception instanceof DomainException
         ? (DOMAIN_EXCEPTION_STATUS[exception.code] ??
@@ -42,7 +42,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (
       exception instanceof DomainException &&
-      statusCode < HttpStatus.INTERNAL_SERVER_ERROR
+      statusCode < serverErrorThreshold
     ) {
       code = exception.code;
       message = exception.message;
@@ -50,7 +50,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (
       exception instanceof HttpException &&
-      statusCode < HttpStatus.INTERNAL_SERVER_ERROR
+      statusCode < serverErrorThreshold
     ) {
       const exceptionResponse = exception.getResponse();
 
@@ -71,7 +71,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
-    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+    if (statusCode >= serverErrorThreshold) {
       this.logger.error({
         event: 'http.request.failed',
         requestId,

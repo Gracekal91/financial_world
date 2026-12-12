@@ -1,20 +1,22 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { DatabaseModule } from './database/database.module';
-import { ConfigService } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
-import loggingConfig from './config/logging.config';
-import swaggerConfig from './config/swagger.config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { randomUUID } from 'node:crypto';
 
-import securityConfig from './config/security.config';
+import type { ValidationResult } from 'joi';
+import type { SerializedRequest, SerializedResponse } from 'pino';
+
+import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './common/health/health.module';
 
 import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
+import securityConfig from './config/security.config';
+import loggingConfig from './config/logging.config';
+import swaggerConfig from './config/swagger.config';
 import { envValidationSchema } from './config/env.validation';
-import { randomUUID } from 'node:crypto';
-import { HealthModule } from './common/health/health.module';
 
 @Module({
   imports: [
@@ -23,6 +25,7 @@ import { HealthModule } from './common/health/health.module';
       cache: true,
       envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
       ignoreEnvFile: process.env.NODE_ENV === 'production',
+
       load: [
         appConfig,
         databaseConfig,
@@ -30,20 +33,24 @@ import { HealthModule } from './common/health/health.module';
         loggingConfig,
         swaggerConfig,
       ],
-      validationSchema: envValidationSchema,
-      validate: (config: Record<string, unknown>) => {
-        const { error, value } = envValidationSchema.validate(config, {
-          abortEarly: false,
-          allowUnknown: true,
-        });
 
-        if (error) {
-          throw new Error(`Configuration validation error: ${error.message}`);
+      validate: (config: Record<string, unknown>): Record<string, unknown> => {
+        const result: ValidationResult<Record<string, unknown>> =
+          envValidationSchema.validate(config, {
+            abortEarly: false,
+            allowUnknown: true,
+          });
+
+        if (result.error) {
+          throw new Error(
+            `Configuration validation error: ${result.error.message}`,
+          );
         }
 
-        return value;
+        return result.value;
       },
     }),
+
     LoggerModule.forRootAsync({
       inject: [ConfigService],
 
@@ -94,12 +101,12 @@ import { HealthModule } from './common/health/health.module';
           },
 
           serializers: {
-            req: (request) => ({
+            req: (request: SerializedRequest) => ({
               id: request.id,
               method: request.method,
             }),
 
-            res: (response) => ({
+            res: (response: SerializedResponse) => ({
               statusCode: response.statusCode,
             }),
           },
@@ -117,10 +124,14 @@ import { HealthModule } from './common/health/health.module';
         },
       }),
     }),
+
     HealthModule,
+
     DatabaseModule,
+
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
+
       useFactory: (config: ConfigService) => [
         {
           ttl: config.getOrThrow<number>('security.throttle.ttl'),
@@ -129,6 +140,7 @@ import { HealthModule } from './common/health/health.module';
       ],
     }),
   ],
+
   providers: [
     {
       provide: APP_GUARD,
