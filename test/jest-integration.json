@@ -1,0 +1,16 @@
+{
+    "moduleFileExtensions": ["js", "json", "ts"],
+    "rootDir": "..",
+    "testEnvironment": "node",
+    "testRegex": "\\.integration-spec\\.ts$",
+    "transform": {
+        "^.+\\.ts$": "ts-jest"
+    },
+    "setupFiles": [
+        "<rootDir>/test/helpers/test-setup.ts"
+    ],
+    "testTimeout": 30000,
+    "maxWorkers": 1,
+    "clearMocks": true,
+    "restoreMocks": true
+}

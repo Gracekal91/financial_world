@@ -8,19 +8,29 @@ import {
 } from '@nestjs/common';
 
 import type { Request, Response } from 'express';
-import type { ApiErrorResponse } from '../interfaces/api-error-response.interface';
 
+import type { ApiErrorResponse } from '../interfaces/api-error-response.interface';
 import { DomainException } from '../exceptions/domain.exception';
 import { DOMAIN_EXCEPTION_STATUS } from '../exceptions/domain-exception-status';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
-    private readonly logger = new Logger(GlobalExceptionFilter.name);
+    private readonly logger = new Logger(
+        GlobalExceptionFilter.name,
+    );
 
     catch(exception: unknown, host: ArgumentsHost): void {
         const context = host.switchToHttp();
+
         const request = context.getRequest<Request>();
         const response = context.getResponse<Response>();
+
+        const requestIdHeader = response.getHeader('X-Request-ID');
+
+        const requestId =
+            typeof requestIdHeader === 'string'
+                ? requestIdHeader
+                : null;
 
         const statusCode =
             exception instanceof DomainException
@@ -34,7 +44,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         let errors: string[] = [];
         let code = `HTTP_${statusCode}`;
 
-        // Handle domain exceptions
         if (
             exception instanceof DomainException &&
             statusCode < HttpStatus.INTERNAL_SERVER_ERROR
@@ -43,7 +52,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             message = exception.message;
         }
 
-        // Handle HTTP exceptions
         if (
             exception instanceof HttpException &&
             statusCode < HttpStatus.INTERNAL_SERVER_ERROR
@@ -68,15 +76,20 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             }
         }
 
-        // Log internal server errors
         if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
-            this.logger.error(
-                `${request.method} ${request.path} - ${statusCode}`,
-                exception instanceof Error ? exception.stack : undefined,
-            );
+            this.logger.error({
+                event: 'http.request.failed',
+                requestId,
+                method: request.method,
+                statusCode,
+                code,
+                errorType:
+                    exception instanceof Error
+                        ? exception.name
+                        : 'UnknownError',
+            });
         }
 
-        // Construct the standard error response
         const errorResponse: ApiErrorResponse = {
             success: false,
             statusCode,
@@ -84,6 +97,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             message,
             errors,
             path: request.path,
+            requestId,
             timestamp: new Date().toISOString(),
         };
 

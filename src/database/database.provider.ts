@@ -16,11 +16,11 @@ export const databasePoolProvider: Provider = {
         const logger = new Logger('DatabasePool');
 
         const pool = new Pool({
-            connectionString:
-                configService.getOrThrow<string>('database.url'),
+            connectionString: configService.getOrThrow<string>('database.url'),
             max: 10,
             idleTimeoutMillis: 30000,
             connectionTimeoutMillis: 5000,
+            query_timeout: 30000,
         });
 
         pool.on('error', (error: Error) => {

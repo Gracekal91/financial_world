@@ -10,9 +10,14 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { Logger } from 'nestjs-pino';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, {
+        bufferLogs: true,
+    });
+
+    app.useLogger(app.get(Logger));
 
     // Application configuration
     const config = app.get(ConfigService);
@@ -32,6 +37,7 @@ async function bootstrap() {
             'Authorization',
             'Idempotency-Key',
         ],
+        exposedHeaders: ['X-Request-ID'],
         credentials: false,
         maxAge: 600,
     });

@@ -1,0 +1,8 @@
+import { SetMetadata } from '@nestjs/common';
+import { Permission } from '../permissions/permission.enum';
+
+export const PERMISSIONS_KEY = 'security:permissions';
+
+export const RequirePermissions = (
+    ...permissions: Permission[]
+) => SetMetadata(PERMISSIONS_KEY, permissions);
