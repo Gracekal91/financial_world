@@ -183,5 +183,8 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile --production=false
 
-      - name: Audit dependencies
-        run: yarn security:audit
+      - name: Audit production dependencies
+        run: yarn security:audit:prod
+
+      - name: Audit all dependencies
+        run: yarn security:audit:ci

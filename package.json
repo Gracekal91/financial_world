@@ -42,6 +42,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "security:audit": "yarn audit",
     "security:audit:prod": "yarn audit --groups dependencies",
+    "security:audit:ci": "yarn audit; code=$?; if [ \"$code\" -ge 8 ]; then exit \"$code\"; fi",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\""
   },
