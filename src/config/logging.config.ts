@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
 export default registerAs('logging', () => ({
-    level: process.env.LOG_LEVEL ?? 'info',
-    prettyPrint: process.env.NODE_ENV === 'development',
+  level: process.env.LOG_LEVEL ?? 'info',
+  prettyPrint: process.env.NODE_ENV === 'development',
 }));

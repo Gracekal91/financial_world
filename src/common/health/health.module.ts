@@ -6,11 +6,8 @@ import { HealthController } from './health.controler';
 import { DatabaseHealthIndicator } from './database.health';
 
 @Module({
-    imports: [
-        TerminusModule,
-        DatabaseModule,
-    ],
-    controllers: [HealthController],
-    providers: [DatabaseHealthIndicator],
+  imports: [TerminusModule, DatabaseModule],
+  controllers: [HealthController],
+  providers: [DatabaseHealthIndicator],
 })
 export class HealthModule {}

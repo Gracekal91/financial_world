@@ -1,27 +1,22 @@
 import {
-    createParamDecorator,
-    ExecutionContext,
-    UnauthorizedException,
+  createParamDecorator,
+  ExecutionContext,
+  UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 
 import type { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
 
 export const CurrentUser = createParamDecorator(
-    (
-        _data: unknown,
-        context: ExecutionContext,
-    ): AuthenticatedUser => {
-        const request = context.switchToHttp().getRequest<
-            Request & { user?: AuthenticatedUser }
-        >();
+  (_data: unknown, context: ExecutionContext): AuthenticatedUser => {
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthenticatedUser }>();
 
-        if (!request.user) {
-            throw new UnauthorizedException(
-                'Authenticated user is required',
-            );
-        }
+    if (!request.user) {
+      throw new UnauthorizedException('Authenticated user is required');
+    }
 
-        return request.user;
-    },
+    return request.user;
+  },
 );

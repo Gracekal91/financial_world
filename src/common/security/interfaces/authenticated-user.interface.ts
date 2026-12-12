@@ -1,5 +1,5 @@
 export interface AuthenticatedUser {
-    sub: string;
-    iat: number;
-    exp: number;
+  sub: string;
+  iat: number;
+  exp: number;
 }

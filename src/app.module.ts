@@ -6,10 +6,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import loggingConfig from './config/logging.config';
 import swaggerConfig from './config/swagger.config';
-import {
-  ThrottlerModule,
-  ThrottlerGuard,
-} from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 
 import securityConfig from './config/security.config';
 
@@ -24,10 +21,7 @@ import { HealthModule } from './common/health/health.module';
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      envFilePath:
-          process.env.NODE_ENV === 'test'
-              ? '.env.test'
-              : '.env',
+      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
       ignoreEnvFile: process.env.NODE_ENV === 'production',
       load: [
         appConfig,
@@ -110,10 +104,8 @@ import { HealthModule } from './common/health/health.module';
             }),
           },
 
-          transport: config.getOrThrow<boolean>(
-              'logging.prettyPrint',
-          )
-              ? {
+          transport: config.getOrThrow<boolean>('logging.prettyPrint')
+            ? {
                 target: 'pino-pretty',
                 options: {
                   colorize: true,
@@ -121,12 +113,12 @@ import { HealthModule } from './common/health/health.module';
                   translateTime: 'SYS:standard',
                 },
               }
-              : undefined,
+            : undefined,
         },
       }),
     }),
     HealthModule,
-      DatabaseModule,
+    DatabaseModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => [
@@ -137,9 +129,11 @@ import { HealthModule } from './common/health/health.module';
       ],
     }),
   ],
-  providers: [{
-    provide: APP_GUARD,
-    useClass: ThrottlerGuard,
-  },]
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

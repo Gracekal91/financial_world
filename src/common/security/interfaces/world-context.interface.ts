@@ -1,4 +1,4 @@
 export interface WorldContext {
-    readonly worldId: string;
-    readonly userId: string;
+  readonly worldId: string;
+  readonly userId: string;
 }

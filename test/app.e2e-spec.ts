@@ -29,7 +29,7 @@ describe('Application (e2e)', () => {
 
     await app.init();
 
-// Verify the actual PostgreSQL database identity
+    // Verify the actual PostgreSQL database identity
     const pool = app.get<Pool>(DATABASE_POOL);
 
     await assertTestDatabaseIdentity(pool);
@@ -47,35 +47,35 @@ describe('Application (e2e)', () => {
   describe('Health endpoints', () => {
     it('GET /api/v1/health/live', async () => {
       await request(server)
-          .get('/api/v1/health/live')
-          .expect(200)
-          .expect(({ body }) => {
-            expect(body).toMatchObject({
-              success: true,
-              data: {
-                status: 'ok',
-              },
-            });
+        .get('/api/v1/health/live')
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body).toMatchObject({
+            success: true,
+            data: {
+              status: 'ok',
+            },
           });
+        });
     });
 
     it('GET /api/v1/health/ready', async () => {
       await request(server)
-          .get('/api/v1/health/ready')
-          .expect(200)
-          .expect(({ body }) => {
-            expect(body).toMatchObject({
-              success: true,
-              data: {
-                status: 'ok',
-                info: {
-                  database: {
-                    status: 'up',
-                  },
+        .get('/api/v1/health/ready')
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body).toMatchObject({
+            success: true,
+            data: {
+              status: 'ok',
+              info: {
+                database: {
+                  status: 'up',
                 },
               },
-            });
+            },
           });
+        });
     });
   });
 });

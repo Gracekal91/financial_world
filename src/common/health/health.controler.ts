@@ -1,29 +1,24 @@
 import { Controller, Get } from '@nestjs/common';
-import {
-    HealthCheck,
-    HealthCheckService,
-} from '@nestjs/terminus';
+import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 
 import { DatabaseHealthIndicator } from './database.health';
 
 @Controller('health')
 export class HealthController {
-    constructor(
-        private readonly health: HealthCheckService,
-        private readonly database: DatabaseHealthIndicator,
-    ) {}
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly database: DatabaseHealthIndicator,
+  ) {}
 
-    @Get('live')
-    @HealthCheck()
-    liveness() {
-        return this.health.check([]);
-    }
+  @Get('live')
+  @HealthCheck()
+  liveness() {
+    return this.health.check([]);
+  }
 
-    @Get('ready')
-    @HealthCheck()
-    readiness() {
-        return this.health.check([
-            () => this.database.isHealthy('database'),
-        ]);
-    }
+  @Get('ready')
+  @HealthCheck()
+  readiness() {
+    return this.health.check([() => this.database.isHealthy('database')]);
+  }
 }

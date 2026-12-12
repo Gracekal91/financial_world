@@ -6,21 +6,21 @@ import { DATABASE_POOL } from '../../database/database.contants';
 
 @Injectable()
 export class DatabaseHealthIndicator {
-    constructor(
-        @Inject(DATABASE_POOL)
-        private readonly pool: Pool,
-        private readonly healthIndicatorService: HealthIndicatorService,
-    ) {}
+  constructor(
+    @Inject(DATABASE_POOL)
+    private readonly pool: Pool,
+    private readonly healthIndicatorService: HealthIndicatorService,
+  ) {}
 
-    async isHealthy(key: string) {
-        const indicator = this.healthIndicatorService.check(key);
+  async isHealthy(key: string) {
+    const indicator = this.healthIndicatorService.check(key);
 
-        try {
-            await this.pool.query('SELECT 1');
+    try {
+      await this.pool.query('SELECT 1');
 
-            return indicator.up();
-        } catch {
-            return indicator.down();
-        }
+      return indicator.up();
+    } catch {
+      return indicator.down();
     }
+  }
 }
