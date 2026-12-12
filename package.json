@@ -38,7 +38,12 @@
     "db:up": "docker compose up -d postgres-dev postgres-test",
     "db:stop": "docker compose stop postgres-dev postgres-test",
     "db:logs:dev": "docker compose logs -f postgres-dev",
-    "db:logs:test": "docker compose logs -f postgres-test"
+    "db:logs:test": "docker compose logs -f postgres-test",
+    "lint:check": "eslint \"{src,test}/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "security:audit": "yarn audit",
+    "security:audit:prod": "yarn audit --groups dependencies"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
