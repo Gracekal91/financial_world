@@ -1,8 +1,44 @@
 services:
+  api:
+    container_name: msfw-api
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: msfw-api:local
+
+    restart: unless-stopped
+
+    profiles:
+      - app
+
+    env_file:
+      - .env
+    networks:
+      - development
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: "postgresql://${POSTGRES_DEV_USER}:${POSTGRES_DEV_PASSWORD}@postgres-dev:5432/${POSTGRES_DEV_DB}"
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+
+    init: true
+
+    stop_grace_period: 30s
   postgres-dev:
     image: postgres:17
     container_name: msfw-postgres-dev
     restart: unless-stopped
+    networks:
+      - development
     environment:
       POSTGRES_USER: ${POSTGRES_DEV_USER}
       POSTGRES_PASSWORD: ${POSTGRES_DEV_PASSWORD}
@@ -17,9 +53,12 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
   postgres-test:
     image: postgres:17
     container_name: msfw-postgres-test
+    networks:
+      - testing
     environment:
       POSTGRES_USER: ${POSTGRES_TEST_USER}
       POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD}
@@ -32,4 +71,11 @@ services:
 volumes:
   postgres_dev_data:
   postgres_test_data:
+
+networks:
+  development:
+    driver: bridge
+
+  testing:
+    driver: bridge
 
